@@ -1,0 +1,53 @@
+From f822d93476a968e4f272d4f65073f7d31d34dd88 Mon Sep 17 00:00:00 2001
+From: Lubomir Rintel <lkundrak@v3.sk>
+Date: Tue, 28 Jan 2014 16:52:48 +0000
+Subject: [PATCH] Do not install manual pages executable
+
+---
+ util/inteltool/Makefile   | 2 +-
+ util/nvramtool/Makefile   | 2 +-
+ util/superiotool/Makefile | 2 +-
+ 3 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/util/inteltool/Makefile b/util/inteltool/Makefile
+index 248e51f..641532f 100644
+--- a/util/inteltool/Makefile
++++ b/util/inteltool/Makefile
+@@ -65,7 +65,7 @@ install: $(PROGRAM)
+ 	mkdir -p $(DESTDIR)$(PREFIX)/sbin
+ 	$(INSTALL) $(PROGRAM) $(DESTDIR)$(PREFIX)/sbin
+ 	mkdir -p $(DESTDIR)$(PREFIX)/share/man/man8
+-	$(INSTALL) $(PROGRAM).8 $(DESTDIR)$(PREFIX)/share/man/man8
++	$(INSTALL) -p -m644 $(PROGRAM).8 $(DESTDIR)$(PREFIX)/share/man/man8
+ 
+ .PHONY: all clean distclean dep pciutils
+ 
+diff --git a/util/nvramtool/Makefile b/util/nvramtool/Makefile
+index 752e106..03159e8 100644
+--- a/util/nvramtool/Makefile
++++ b/util/nvramtool/Makefile
+@@ -42,7 +42,7 @@ install: $(PROGRAM)
+ 	mkdir -p $(DESTDIR)$(PREFIX)/sbin
+ 	$(INSTALL) $(PROGRAM) $(DESTDIR)$(PREFIX)/sbin
+ 	mkdir -p $(DESTDIR)$(PREFIX)/share/man/man8
+-	$(INSTALL) $(PROGRAM).8 $(DESTDIR)$(PREFIX)/share/man/man8
++	$(INSTALL) -p -m644 $(PROGRAM).8 $(DESTDIR)$(PREFIX)/share/man/man8
+ 
+ .PHONY: all clean distclean dep
+ 
+diff --git a/util/superiotool/Makefile b/util/superiotool/Makefile
+index 6a6b697..e6968ae 100644
+--- a/util/superiotool/Makefile
++++ b/util/superiotool/Makefile
+@@ -59,7 +59,7 @@ install: $(PROGRAM)
+ 	mkdir -p $(DESTDIR)$(PREFIX)/sbin
+ 	$(INSTALL) $(PROGRAM) $(DESTDIR)$(PREFIX)/sbin
+ 	mkdir -p $(DESTDIR)$(PREFIX)/share/man/man8
+-	$(INSTALL) $(PROGRAM).8 $(DESTDIR)$(PREFIX)/share/man/man8
++	$(INSTALL) -p -m644 $(PROGRAM).8 $(DESTDIR)$(PREFIX)/share/man/man8
+ 
+ clean:
+ 	rm -f $(PROGRAM) *.o
+-- 
+1.8.5.3
+

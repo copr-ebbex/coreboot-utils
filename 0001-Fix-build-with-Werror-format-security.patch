@@ -1,0 +1,107 @@
+From dd08322189bd031fafb5230e4bdeeb2416fb08c1 Mon Sep 17 00:00:00 2001
+From: Lubomir Rintel <lkundrak@v3.sk>
+Date: Sat, 25 Jan 2014 00:36:09 +0100
+Subject: [PATCH] Fix build with -Werror=format-security
+
+---
+ util/nvramtool/hexdump.c | 28 ++++++++++++++--------------
+ 1 file changed, 14 insertions(+), 14 deletions(-)
+
+diff --git a/util/nvramtool/hexdump.c b/util/nvramtool/hexdump.c
+index 78199eb..b74e154 100644
+--- a/util/nvramtool/hexdump.c
++++ b/util/nvramtool/hexdump.c
+@@ -92,10 +92,10 @@ void hexdump(const void *mem, int bytes, uint64_t addrprint_start,
+ 			bytes_left >= format->bytes_per_line;
+ 			bytes_left -= format->bytes_per_line) {
+ 		/* print start address for current line */
+-		fprintf(outfile, format->indent);
++		fputs(format->indent, outfile);
+ 		addrprint(outfile, addrprint_start + index,
+ 			  format->addrprint_width);
+-		fprintf(outfile, format->sep1);
++		fputs(format->sep1, outfile);
+ 
+ 		/* display the bytes in hex */
+ 		for (i = 0;;) {
+@@ -104,47 +104,47 @@ void hexdump(const void *mem, int bytes, uint64_t addrprint_start,
+ 			if (++i >= format->bytes_per_line)
+ 				break;
+ 
+-			fprintf(outfile, format->sep2);
++			fputs(format->sep2, outfile);
+ 		}
+ 
+ 		index -= format->bytes_per_line;
+-		fprintf(outfile, format->sep3);
++		fputs(format->sep3, outfile);
+ 
+ 		/* display the bytes as characters */
+ 		for (i = 0; i < format->bytes_per_line; i++)
+ 			charprint(outfile, p[index++], format->nonprintable,
+ 				  is_printable_fn);
+ 
+-		fprintf(outfile, "\n");
++		fputs("\n", outfile);
+ 	}
+ 
+ 	if (bytes_left == 0)
+ 		return;
+ 
+ 	/* print start address for last line */
+-	fprintf(outfile, format->indent);
++	fputs(format->indent, outfile);
+ 	addrprint(outfile, addrprint_start + index, format->addrprint_width);
+-	fprintf(outfile, format->sep1);
++	fputs(format->sep1, outfile);
+ 
+ 	/* display bytes for last line in hex */
+ 	for (i = 0; i < bytes_left; i++) {
+ 		hexprint(outfile, p[index++]);
+-		fprintf(outfile, format->sep2);
++		fputs(format->sep2, outfile);
+ 	}
+ 
+ 	index -= bytes_left;
+ 
+ 	/* pad the rest of the hex byte area with spaces */
+ 	for (;;) {
+-		fprintf(outfile, "  ");
++		fputs("  ", outfile);
+ 
+ 		if (++i >= format->bytes_per_line)
+ 			break;
+ 
+-		fprintf(outfile, format->sep2);
++		fputs(format->sep2, outfile);
+ 	}
+ 
+-	fprintf(outfile, format->sep3);
++	fputs(format->sep3, outfile);
+ 
+ 	/* display bytes for last line as characters */
+ 	for (i = 0; i < bytes_left; i++)
+@@ -153,9 +153,9 @@ void hexdump(const void *mem, int bytes, uint64_t addrprint_start,
+ 
+ 	/* pad the rest of the character area with spaces */
+ 	for (; i < format->bytes_per_line; i++)
+-		fprintf(outfile, " ");
++		fputs(" ", outfile);
+ 
+-	fprintf(outfile, "\n");
++	fputs("\n", outfile);
+ }
+ 
+ /*--------------------------------------------------------------------------
+@@ -212,7 +212,7 @@ static void addrprint(FILE * outfile, uint64_t address, int width)
+ 			break;
+ 
+ 		if ((i % 4) == 0)
+-			fprintf(outfile, ":");
++			fputs(":", outfile);
+ 	}
+ }
+ 
+-- 
+1.8.4.2
+
