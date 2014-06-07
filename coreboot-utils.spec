@@ -1,6 +1,6 @@
 Name:           coreboot-utils
 Version:        4.0
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Various utilities from coreboot project
 
 Group:          System Environment/Base
@@ -94,6 +94,9 @@ install -pm644 util/msrtool/COPYING COPYING.msrtool
 
 
 %changelog
+* Sat Jun 07 2014 Fedora Release Engineering <rel-eng@lists.fedoraproject.org> - 4.0-4
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_21_Mass_Rebuild
+
 * Tue Jan 28 2014 Lubomir Rintel <lkundrak@v3.sk> - 4.0-3
 - Patch around wrong addresses in licenses and bad permissions
 
