@@ -1,6 +1,7 @@
 Name:           coreboot-utils
+# The only existing tag in Git is "4.0"
 Version:        4.0
-Release:        5%{?dist}
+Release:        6.20150109git78c5d58%{?dist}
 Summary:        Various utilities from coreboot project
 
 Group:          System Environment/Base
@@ -9,14 +10,8 @@ License:        GPLv2 and GPLv2+
 URL:            http://www.coreboot.org/
 # git clone  --no-checkout http://review.coreboot.org/p/coreboot.git
 # cd coreboot
-# git archive --prefix=coreboot-utils-4.0/ 4.0 util/ |gzip -9 >coreboot-utils-4.0.tar.gz
-Source0:        %{name}-%{version}.tar.gz
-# Alread fixed in GIT master
-Patch0:         0001-Fix-build-with-Werror-format-security.patch
-# http://review.coreboot.org/#/c/5075/
-Patch1:         0001-Do-not-install-manual-pages-executable.patch
-# http://review.coreboot.org/#/c/5076/
-Patch2:         0001-Update-addresses-in-license-text.patch
+# git archive --prefix=coreboot/ 78c5d58 |gzip -9 >coreboot.tar.gz
+Source0:        coreboot.tar.gz
 
 BuildRequires:  pciutils-devel
 Provides:       superiotool = %{version}-%{release}
@@ -29,20 +24,23 @@ used to develop and configure systems with coreboot.
 
 
 %prep
-%setup -q
-%patch0 -p1
-%patch1 -p1
-%patch2 -p1
+%setup -q -n coreboot
 
 
 %build
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/ectool
 make %{?_smp_mflags} CC="%{__cc} %{optflags}" -C util/superiotool
-make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/nvramtool
+make %{?_smp_mflags} CFLAGS="%{optflags} -DCMOS_HAL=1 -I." -C util/nvramtool
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/romcc romcc
-(cd util/mkelfImage && %configure && make %{?_smp_mflags})
+make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/cbmem
+make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/fletcher
+make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/ifdfake
+make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/lbtdump
+make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/ifdtool
+make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/cbfstool
 %ifarch %{ix86} x86_64
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/inteltool
+make %{?_smp_mflags} CFLAGS="%{optflags} -I." -C util/viatool
 (cd util/msrtool && %configure && make %{?_smp_mflags})
 %endif
 
@@ -56,11 +54,18 @@ install -d %{buildroot}%{_mandir}/man1
 make %{?_smp_mflags} PREFIX=%{buildroot}/%{_prefix} -C util/ectool install
 make %{?_smp_mflags} DESTDIR=%{buildroot} PREFIX=%{_prefix} -C util/superiotool install
 make %{?_smp_mflags} DESTDIR=%{buildroot} PREFIX=%{_prefix} -C util/nvramtool install
+make %{?_smp_mflags} DESTDIR=%{buildroot} PREFIX=%{_prefix} -C util/ifdfake install
+# ifdtool & viatool install targets try to install a nonexistent manpage...
+install util/ifdtool/ifdtool %{buildroot}%{_bindir}
+install util/cbfstool/cbfstool %{buildroot}%{_bindir}
+install util/cbmem/cbmem %{buildroot}%{_bindir}
+install util/fletcher/fletcher %{buildroot}%{_bindir}
+install util/lbtdump/lbtdump %{buildroot}%{_bindir}
 install util/romcc/romcc %{buildroot}%{_bindir}
 install -pm644 util/romcc/romcc.1 %{buildroot}%{_mandir}/man1/
-make -C util/mkelfImage DESTDIR=%{buildroot} PREFIX=%{_prefix} install
 %ifarch %{ix86} x86_64
 make %{?_smp_mflags} DESTDIR=%{buildroot} PREFIX=%{_prefix} -C util/inteltool install
+install util/viatool/viatool %{buildroot}%{_bindir}
 make -C util/msrtool DESTDIR=%{buildroot} PREFIX=%{_prefix} install
 %endif
 
@@ -70,10 +75,10 @@ install -pm644 util/nvramtool/README README.nvramtool
 install -pm644 util/nvramtool/COPYING COPYING.nvramtool
 install -pm644 util/nvramtool/DISCLAIMER DISCLAIMER.nvramtool
 install -pm644 util/romcc/COPYING COPYING.romcc
-install -pm644 util/mkelfImage/AUTHORS AUTHORS.mkelfImage
-install -pm644 util/mkelfImage/COPYING COPYING.mkelfImage
+install -pm644 util/lbtdump/README README.lbtdump
 install -pm644 util/optionlist/README README.optionlist
 %ifarch %{ix86} x86_64
+install -pm644 util/viatool/README README.viatool
 install -pm644 util/msrtool/COPYING COPYING.msrtool
 %endif
 
@@ -86,14 +91,19 @@ install -pm644 util/msrtool/COPYING COPYING.msrtool
 %doc README.superiotool COPYING.superiotool
 %doc README.nvramtool COPYING.nvramtool DISCLAIMER.nvramtool
 %doc COPYING.romcc
-%doc AUTHORS.mkelfImage COPYING.mkelfImage
 %doc README.optionlist
+%doc README.lbtdump
 %ifarch %{ix86} x86_64
+%doc README.viatool
 %doc COPYING.msrtool
 %endif
 
 
 %changelog
+* Sat Jan 10 2015 Lubomir Rintel <lkundrak@v3.sk> - 4.0-6.20150109git78c5d58
+- Update to a Git snapshot
+- Add many new tools
+
 * Sat Aug 16 2014 Fedora Release Engineering <rel-eng@lists.fedoraproject.org> - 4.0-5
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_21_22_Mass_Rebuild
 
