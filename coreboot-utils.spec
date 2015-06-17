@@ -1,7 +1,7 @@
 Name:           coreboot-utils
 # The only existing tag in Git is "4.0"
 Version:        4.0
-Release:        6.20150109git78c5d58%{?dist}
+Release:        7.20150109git78c5d58%{?dist}
 Summary:        Various utilities from coreboot project
 
 Group:          System Environment/Base
@@ -100,6 +100,9 @@ install -pm644 util/msrtool/COPYING COPYING.msrtool
 
 
 %changelog
+* Wed Jun 17 2015 Fedora Release Engineering <rel-eng@lists.fedoraproject.org> - 4.0-7.20150109git78c5d58
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_23_Mass_Rebuild
+
 * Sat Jan 10 2015 Lubomir Rintel <lkundrak@v3.sk> - 4.0-6.20150109git78c5d58
 - Update to a Git snapshot
 - Add many new tools
