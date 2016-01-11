@@ -1,17 +1,16 @@
+# msrtool doesn't want PIC
+%global _hardening_ldflags %{nil}
+
 Name:           coreboot-utils
-# The only existing tag in Git is "4.0"
-Version:        4.0
-Release:        7.20150109git78c5d58%{?dist}
+Version:        4.2
+Release:        1%{?dist}
 Summary:        Various utilities from coreboot project
 
 Group:          System Environment/Base
 # superiotool is GPLv2+, rest is GPLv2
 License:        GPLv2 and GPLv2+
 URL:            http://www.coreboot.org/
-# git clone  --no-checkout http://review.coreboot.org/p/coreboot.git
-# cd coreboot
-# git archive --prefix=coreboot/ 78c5d58 |gzip -9 >coreboot.tar.gz
-Source0:        coreboot.tar.gz
+Source0:        http://www.coreboot.org/releases/coreboot-%{version}.tar.xz
 
 BuildRequires:  pciutils-devel
 Provides:       superiotool = %{version}-%{release}
@@ -24,7 +23,7 @@ used to develop and configure systems with coreboot.
 
 
 %prep
-%setup -q -n coreboot
+%setup -q -n coreboot-%{version}
 
 
 %build
@@ -35,7 +34,6 @@ make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/romcc romcc
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/cbmem
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/fletcher
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/ifdfake
-make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/lbtdump
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/ifdtool
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/cbfstool
 %ifarch %{ix86} x86_64
@@ -60,7 +58,6 @@ install util/ifdtool/ifdtool %{buildroot}%{_bindir}
 install util/cbfstool/cbfstool %{buildroot}%{_bindir}
 install util/cbmem/cbmem %{buildroot}%{_bindir}
 install util/fletcher/fletcher %{buildroot}%{_bindir}
-install util/lbtdump/lbtdump %{buildroot}%{_bindir}
 install util/romcc/romcc %{buildroot}%{_bindir}
 install -pm644 util/romcc/romcc.1 %{buildroot}%{_mandir}/man1/
 %ifarch %{ix86} x86_64
@@ -75,7 +72,6 @@ install -pm644 util/nvramtool/README README.nvramtool
 install -pm644 util/nvramtool/COPYING COPYING.nvramtool
 install -pm644 util/nvramtool/DISCLAIMER DISCLAIMER.nvramtool
 install -pm644 util/romcc/COPYING COPYING.romcc
-install -pm644 util/lbtdump/README README.lbtdump
 install -pm644 util/optionlist/README README.optionlist
 %ifarch %{ix86} x86_64
 install -pm644 util/viatool/README README.viatool
@@ -92,7 +88,6 @@ install -pm644 util/msrtool/COPYING COPYING.msrtool
 %doc README.nvramtool COPYING.nvramtool DISCLAIMER.nvramtool
 %doc COPYING.romcc
 %doc README.optionlist
-%doc README.lbtdump
 %ifarch %{ix86} x86_64
 %doc README.viatool
 %doc COPYING.msrtool
@@ -100,6 +95,9 @@ install -pm644 util/msrtool/COPYING COPYING.msrtool
 
 
 %changelog
+* Mon Jan 11 2016 Lubomir Rintel <lkundrak@v3.sk> - 4.2-1
+- Update to the 4.2 release
+
 * Wed Jun 17 2015 Fedora Release Engineering <rel-eng@lists.fedoraproject.org> - 4.0-7.20150109git78c5d58
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_23_Mass_Rebuild
 
