@@ -2,8 +2,8 @@
 %global _hardening_ldflags %{nil}
 
 Name:           coreboot-utils
-Version:        4.2
-Release:        2%{?dist}
+Version:        4.5
+Release:        1%{?dist}
 Summary:        Various utilities from coreboot project
 
 Group:          System Environment/Base
@@ -32,10 +32,12 @@ make %{?_smp_mflags} CC="%{__cc} %{optflags}" -C util/superiotool
 make %{?_smp_mflags} CFLAGS="%{optflags} -DCMOS_HAL=1 -I." -C util/nvramtool
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/romcc romcc
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/cbmem
-make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/fletcher
+#make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/fletcher
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/ifdfake
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/ifdtool
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/cbfstool
+make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/amdfwtool
+make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/intelvbttool
 %ifarch %{ix86} x86_64
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/inteltool
 make %{?_smp_mflags} CFLAGS="%{optflags} -I." -C util/viatool
@@ -56,8 +58,10 @@ make %{?_smp_mflags} DESTDIR=%{buildroot} PREFIX=%{_prefix} -C util/ifdfake inst
 # ifdtool & viatool install targets try to install a nonexistent manpage...
 install util/ifdtool/ifdtool %{buildroot}%{_bindir}
 install util/cbfstool/cbfstool %{buildroot}%{_bindir}
+install util/amdfwtool/amdfwtool %{buildroot}%{_bindir}
+install util/intelvbttool/intelvbttool %{buildroot}%{_bindir}
 install util/cbmem/cbmem %{buildroot}%{_bindir}
-install util/fletcher/fletcher %{buildroot}%{_bindir}
+#install util/fletcher/fletcher %{buildroot}%{_bindir}
 install util/romcc/romcc %{buildroot}%{_bindir}
 install -pm644 util/romcc/romcc.1 %{buildroot}%{_mandir}/man1/
 %ifarch %{ix86} x86_64
@@ -95,6 +99,9 @@ install -pm644 util/msrtool/COPYING COPYING.msrtool
 
 
 %changelog
+* Thu Dec 15 2016 Lubomir Rintel <lkundrak@v3.sk> - 4.5-1
+- Update to the 4.5 release
+
 * Wed Feb 03 2016 Fedora Release Engineering <releng@fedoraproject.org> - 4.2-2
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_24_Mass_Rebuild
 
