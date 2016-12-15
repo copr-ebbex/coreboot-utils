@@ -3,7 +3,7 @@
 
 Name:           coreboot-utils
 Version:        4.5
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Various utilities from coreboot project
 
 Group:          System Environment/Base
@@ -27,17 +27,20 @@ used to develop and configure systems with coreboot.
 
 
 %build
-make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/ectool
-make %{?_smp_mflags} CC="%{__cc} %{optflags}" -C util/superiotool
-make %{?_smp_mflags} CFLAGS="%{optflags} -DCMOS_HAL=1 -I." -C util/nvramtool
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/romcc romcc
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/cbmem
-#make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/fletcher
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/ifdfake
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/ifdtool
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/cbfstool
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/amdfwtool
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/intelvbttool
+# These need sys/io.h, notably missing on power64 and probably more
+%ifarch %{arm} %{ix86} x86_64
+make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/ectool
+make %{?_smp_mflags} CC="%{__cc} %{optflags}" -C util/superiotool
+make %{?_smp_mflags} CFLAGS="%{optflags} -DCMOS_HAL=1 -I." -C util/nvramtool
+make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/intelmetool
+%endif
 %ifarch %{ix86} x86_64
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/inteltool
 make %{?_smp_mflags} CFLAGS="%{optflags} -I." -C util/viatool
@@ -46,14 +49,10 @@ make %{?_smp_mflags} CFLAGS="%{optflags} -I." -C util/viatool
 
 
 %install
-install -d %{buildroot}%{_sbindir}
 install -d %{buildroot}%{_bindir}
 install -d %{buildroot}%{_datadir}
 install -d %{buildroot}%{_mandir}/man1
 
-make %{?_smp_mflags} PREFIX=%{buildroot}/%{_prefix} -C util/ectool install
-make %{?_smp_mflags} DESTDIR=%{buildroot} PREFIX=%{_prefix} -C util/superiotool install
-make %{?_smp_mflags} DESTDIR=%{buildroot} PREFIX=%{_prefix} -C util/nvramtool install
 make %{?_smp_mflags} DESTDIR=%{buildroot} PREFIX=%{_prefix} -C util/ifdfake install
 # ifdtool & viatool install targets try to install a nonexistent manpage...
 install util/ifdtool/ifdtool %{buildroot}%{_bindir}
@@ -61,9 +60,15 @@ install util/cbfstool/cbfstool %{buildroot}%{_bindir}
 install util/amdfwtool/amdfwtool %{buildroot}%{_bindir}
 install util/intelvbttool/intelvbttool %{buildroot}%{_bindir}
 install util/cbmem/cbmem %{buildroot}%{_bindir}
-#install util/fletcher/fletcher %{buildroot}%{_bindir}
 install util/romcc/romcc %{buildroot}%{_bindir}
 install -pm644 util/romcc/romcc.1 %{buildroot}%{_mandir}/man1/
+%ifarch %{arm} %{ix86} x86_64
+install -d %{buildroot}%{_sbindir}
+make %{?_smp_mflags} PREFIX=%{buildroot}/%{_prefix} -C util/ectool install
+make %{?_smp_mflags} DESTDIR=%{buildroot} PREFIX=%{_prefix} -C util/superiotool install
+make %{?_smp_mflags} DESTDIR=%{buildroot} PREFIX=%{_prefix} -C util/nvramtool install
+make %{?_smp_mflags} DESTDIR=%{buildroot} PREFIX=%{_prefix} -C util/intelmetool install
+%endif
 %ifarch %{ix86} x86_64
 make %{?_smp_mflags} DESTDIR=%{buildroot} PREFIX=%{_prefix} -C util/inteltool install
 install util/viatool/viatool %{buildroot}%{_bindir}
@@ -85,9 +90,11 @@ install -pm644 util/msrtool/COPYING COPYING.msrtool
 
 %files
 %{_bindir}/*
-%{_sbindir}/*
 %{_mandir}/man1/*
+%ifarch %{arm} %{ix86} x86_64
 %{_mandir}/man8/*
+%{_sbindir}/*
+%endif
 %doc README.superiotool COPYING.superiotool
 %doc README.nvramtool COPYING.nvramtool DISCLAIMER.nvramtool
 %doc COPYING.romcc
@@ -99,6 +106,9 @@ install -pm644 util/msrtool/COPYING COPYING.msrtool
 
 
 %changelog
+* Thu Dec 15 2016 Lubomir Rintel <lkundrak@v3.sk> - 4.5-2
+- Fix power64 build
+
 * Thu Dec 15 2016 Lubomir Rintel <lkundrak@v3.sk> - 4.5-1
 - Update to the 4.5 release
 
