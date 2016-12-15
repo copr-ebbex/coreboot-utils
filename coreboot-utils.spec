@@ -39,11 +39,11 @@ make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/intelvbttool
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/ectool
 make %{?_smp_mflags} CC="%{__cc} %{optflags}" -C util/superiotool
 make %{?_smp_mflags} CFLAGS="%{optflags} -DCMOS_HAL=1 -I." -C util/nvramtool
-make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/intelmetool
 %endif
 %ifarch %{ix86} x86_64
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/inteltool
 make %{?_smp_mflags} CFLAGS="%{optflags} -I." -C util/viatool
+make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/intelmetool
 (cd util/msrtool && %configure && make %{?_smp_mflags})
 %endif
 
@@ -67,11 +67,11 @@ install -d %{buildroot}%{_sbindir}
 make %{?_smp_mflags} PREFIX=%{buildroot}/%{_prefix} -C util/ectool install
 make %{?_smp_mflags} DESTDIR=%{buildroot} PREFIX=%{_prefix} -C util/superiotool install
 make %{?_smp_mflags} DESTDIR=%{buildroot} PREFIX=%{_prefix} -C util/nvramtool install
-make %{?_smp_mflags} DESTDIR=%{buildroot} PREFIX=%{_prefix} -C util/intelmetool install
 %endif
 %ifarch %{ix86} x86_64
 make %{?_smp_mflags} DESTDIR=%{buildroot} PREFIX=%{_prefix} -C util/inteltool install
 install util/viatool/viatool %{buildroot}%{_bindir}
+make %{?_smp_mflags} DESTDIR=%{buildroot} PREFIX=%{_prefix} -C util/intelmetool install
 make -C util/msrtool DESTDIR=%{buildroot} PREFIX=%{_prefix} install
 %endif
 
