@@ -2,8 +2,8 @@
 %global _hardening_ldflags %{nil}
 
 Name:           coreboot-utils
-Version:        4.5
-Release:        3%{?dist}
+Version:        4.6
+Release:        1%{?dist}
 Summary:        Various utilities from coreboot project
 
 Group:          System Environment/Base
@@ -11,7 +11,8 @@ Group:          System Environment/Base
 License:        GPLv2 and GPLv2+
 URL:            http://www.coreboot.org/
 Source0:        http://www.coreboot.org/releases/coreboot-%{version}.tar.xz
-
+Patch1:		coreboot-utils-0001-util-cbfstool-lz4frame.c-Add-comment-to-fall-through.patch
+Patch2:		coreboot-utils-0001-msrtool-Remove-no-pic-from-CFLAGS.patch
 BuildRequires:  pciutils-devel
 Provides:       superiotool = %{version}-%{release}
 Obsoletes:      superiotool <= 0
@@ -23,7 +24,7 @@ used to develop and configure systems with coreboot.
 
 
 %prep
-%setup -q -n coreboot-%{version}
+%autosetup -p1 -n coreboot-%{version}
 
 
 %build
@@ -106,6 +107,9 @@ install -pm644 util/msrtool/COPYING COPYING.msrtool
 
 
 %changelog
+* Tue Jul 25 2017 Peter Lemenkov <lemenkov@gmail.com> - 4.6-1
+- Update to the 4.6 release
+
 * Fri Feb 10 2017 Fedora Release Engineering <releng@fedoraproject.org> - 4.5-3
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_26_Mass_Rebuild
 
