@@ -3,7 +3,7 @@
 
 Name:           coreboot-utils
 Version:        4.6
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Various utilities from coreboot project
 
 Group:          System Environment/Base
@@ -107,6 +107,9 @@ install -pm644 util/msrtool/COPYING COPYING.msrtool
 
 
 %changelog
+* Wed Jul 26 2017 Fedora Release Engineering <releng@fedoraproject.org> - 4.6-2
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_27_Mass_Rebuild
+
 * Tue Jul 25 2017 Peter Lemenkov <lemenkov@gmail.com> - 4.6-1
 - Update to the 4.6 release
 
