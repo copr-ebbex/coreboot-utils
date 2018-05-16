@@ -1,9 +1,6 @@
-# msrtool doesn't want PIC
-%global _hardening_ldflags %{nil}
-
 Name:           coreboot-utils
-Version:        4.6
-Release:        4%{?dist}
+Version:        4.8
+Release:        1%{?dist}
 Summary:        Various utilities from coreboot project
 
 Group:          System Environment/Base
@@ -11,9 +8,9 @@ Group:          System Environment/Base
 License:        GPLv2 and GPLv2+
 URL:            http://www.coreboot.org/
 Source0:        http://www.coreboot.org/releases/coreboot-%{version}.tar.xz
-Patch1:		coreboot-utils-0001-util-cbfstool-lz4frame.c-Add-comment-to-fall-through.patch
-Patch2:		coreboot-utils-0001-msrtool-Remove-no-pic-from-CFLAGS.patch
 BuildRequires:  pciutils-devel
+BuildRequires:  python3-devel
+BuildRequires:  python3-setuptools
 Provides:       superiotool = %{version}-%{release}
 Obsoletes:      superiotool <= 0
 
@@ -31,7 +28,7 @@ used to develop and configure systems with coreboot.
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/romcc romcc
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/cbmem
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/ifdfake
-make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/ifdtool
+make %{?_smp_mflags} CFLAGS="%{optflags} -I../../src/commonlib/include" -C util/ifdtool
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/cbfstool
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/amdfwtool
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/intelvbttool
@@ -46,6 +43,7 @@ make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/inteltool
 make %{?_smp_mflags} CFLAGS="%{optflags} -I." -C util/viatool
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/intelmetool
 (cd util/msrtool && %configure && make %{?_smp_mflags})
+(cd util/me_cleaner && %py3_build)
 %endif
 
 
@@ -74,6 +72,8 @@ make %{?_smp_mflags} DESTDIR=%{buildroot} PREFIX=%{_prefix} -C util/inteltool in
 install util/viatool/viatool %{buildroot}%{_bindir}
 make %{?_smp_mflags} DESTDIR=%{buildroot} PREFIX=%{_prefix} -C util/intelmetool install
 make -C util/msrtool DESTDIR=%{buildroot} PREFIX=%{_prefix} install
+(cd util/me_cleaner && %py3_install)
+install -pm644 util/me_cleaner/man/me_cleaner.1 %{buildroot}%{_mandir}/man1/
 %endif
 
 install -pm644 util/superiotool/README README.superiotool
@@ -103,10 +103,14 @@ install -pm644 util/msrtool/COPYING COPYING.msrtool
 %ifarch %{ix86} x86_64
 %doc README.viatool
 %doc COPYING.msrtool
+%{python3_sitelib}/*
 %endif
 
 
 %changelog
+* Wed May 16 2018 Lubomir Rintel <lkundrak@v3.sk> - 4.8-1
+- Update to the 4.8 release
+
 * Wed Feb 07 2018 Fedora Release Engineering <releng@fedoraproject.org> - 4.6-4
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_28_Mass_Rebuild
 
