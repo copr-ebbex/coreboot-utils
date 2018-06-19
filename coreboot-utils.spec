@@ -1,6 +1,6 @@
 Name:           coreboot-utils
 Version:        4.8
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Various utilities from coreboot project
 
 Group:          System Environment/Base
@@ -108,6 +108,9 @@ install -pm644 util/msrtool/COPYING COPYING.msrtool
 
 
 %changelog
+* Tue Jun 19 2018 Miro Hrončok <mhroncok@redhat.com> - 4.8-2
+- Rebuilt for Python 3.7
+
 * Wed May 16 2018 Lubomir Rintel <lkundrak@v3.sk> - 4.8-1
 - Update to the 4.8 release
 
