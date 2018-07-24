@@ -8,6 +8,7 @@ Group:          System Environment/Base
 License:        GPLv2 and GPLv2+
 URL:            http://www.coreboot.org/
 Source0:        http://www.coreboot.org/releases/coreboot-%{version}.tar.xz
+BuildRequires:  gcc
 BuildRequires:  pciutils-devel
 BuildRequires:  python3-devel
 BuildRequires:  python3-setuptools
