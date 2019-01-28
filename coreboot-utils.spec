@@ -3,7 +3,6 @@ Version:        4.8
 Release:        3%{?dist}
 Summary:        Various utilities from coreboot project
 
-Group:          System Environment/Base
 # superiotool is GPLv2+, rest is GPLv2
 License:        GPLv2 and GPLv2+
 URL:            http://www.coreboot.org/
