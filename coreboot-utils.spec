@@ -1,6 +1,6 @@
 Name:           coreboot-utils
 Version:        4.8
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        Various utilities from coreboot project
 
 # superiotool is GPLv2+, rest is GPLv2
@@ -108,6 +108,9 @@ install -pm644 util/msrtool/COPYING COPYING.msrtool
 
 
 %changelog
+* Mon Aug 19 2019 Miro Hrončok <mhroncok@redhat.com> - 4.8-6
+- Rebuilt for Python 3.8
+
 * Wed Jul 24 2019 Fedora Release Engineering <releng@fedoraproject.org> - 4.8-5
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_31_Mass_Rebuild
 
