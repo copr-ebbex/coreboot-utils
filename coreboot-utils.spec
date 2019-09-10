@@ -1,6 +1,6 @@
 Name:           coreboot-utils
-Version:        4.8
-Release:        7%{?dist}
+Version:        4.9
+Release:        1%{?dist}
 Summary:        Various utilities from coreboot project
 
 # superiotool is GPLv2+, rest is GPLv2
@@ -32,11 +32,10 @@ Headers used by projects using coreboot.
 %build
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/romcc romcc
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/cbmem
-make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/ifdfake
 make %{?_smp_mflags} CFLAGS="%{optflags} -I../../src/commonlib/include" -C util/ifdtool
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/cbfstool
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/amdfwtool
-make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/intelvbttool
+make %{?_smp_mflags} CFLAGS="%{optflags} -I../../src/commonlib/include" -C util/intelvbttool
 # These need sys/io.h, notably missing on power64 and probably more
 %ifarch %{arm} %{ix86} x86_64
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/ectool
@@ -61,7 +60,6 @@ install -d %{buildroot}%{_mandir}/man1
 install -d %{buildroot}%{_includedir}/coreboot/commonlib
 install src/commonlib/include/commonlib/*.h %{buildroot}%{_includedir}/coreboot/commonlib
 
-make %{?_smp_mflags} DESTDIR=%{buildroot} PREFIX=%{_prefix} -C util/ifdfake install
 # ifdtool & viatool install targets try to install a nonexistent manpage...
 install util/ifdtool/ifdtool %{buildroot}%{_bindir}
 install util/cbfstool/cbfstool %{buildroot}%{_bindir}
@@ -91,7 +89,6 @@ install -pm644 util/nvramtool/README README.nvramtool
 install -pm644 util/nvramtool/COPYING COPYING.nvramtool
 install -pm644 util/nvramtool/DISCLAIMER DISCLAIMER.nvramtool
 install -pm644 util/romcc/COPYING COPYING.romcc
-install -pm644 util/optionlist/README README.optionlist
 %ifarch %{ix86} x86_64
 install -pm644 util/viatool/README README.viatool
 install -pm644 util/msrtool/COPYING COPYING.msrtool
@@ -108,7 +105,6 @@ install -pm644 util/msrtool/COPYING COPYING.msrtool
 %doc README.superiotool COPYING.superiotool
 %doc README.nvramtool COPYING.nvramtool DISCLAIMER.nvramtool
 %doc COPYING.romcc
-%doc README.optionlist
 %ifarch %{ix86} x86_64
 %doc README.viatool
 %doc COPYING.msrtool
@@ -119,6 +115,9 @@ install -pm644 util/msrtool/COPYING COPYING.msrtool
 %{_includedir}/coreboot/commonlib/*.h
 
 %changelog
+* Tue Sep 10 2019 Richard Hughes <richard@hughsie.com> - 4.9-1
+- Update to the 4.9 release
+
 * Tue Sep 10 2019 Richard Hughes <richard@hughsie.com> - 4.8-7
 - Include the commonlib headers needed by fwupd
 
