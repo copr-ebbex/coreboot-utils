@@ -1,6 +1,6 @@
 Name:           coreboot-utils
 Version:        4.8
-Release:        6%{?dist}
+Release:        7%{?dist}
 Summary:        Various utilities from coreboot project
 
 # superiotool is GPLv2+, rest is GPLv2
@@ -19,10 +19,15 @@ coreboot is a Free Software project aimed at replacing the proprietary BIOS
 (firmware) found in most computers. This package contains various utilities
 used to develop and configure systems with coreboot.
 
+%package devel
+Summary: Headers for coreboot
+Requires: %{name}%{?_isa} = %{version}-%{release}
+
+%description devel
+Headers used by projects using coreboot.
 
 %prep
 %autosetup -p1 -n coreboot-%{version}
-
 
 %build
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/romcc romcc
@@ -51,6 +56,10 @@ make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/intelmetool
 install -d %{buildroot}%{_bindir}
 install -d %{buildroot}%{_datadir}
 install -d %{buildroot}%{_mandir}/man1
+
+# header files
+install -d %{buildroot}%{_includedir}/coreboot/commonlib
+install src/commonlib/include/commonlib/*.h %{buildroot}%{_includedir}/coreboot/commonlib
 
 make %{?_smp_mflags} DESTDIR=%{buildroot} PREFIX=%{_prefix} -C util/ifdfake install
 # ifdtool & viatool install targets try to install a nonexistent manpage...
@@ -106,8 +115,13 @@ install -pm644 util/msrtool/COPYING COPYING.msrtool
 %{python3_sitelib}/*
 %endif
 
+%files devel
+%{_includedir}/coreboot/commonlib/*.h
 
 %changelog
+* Tue Sep 10 2019 Richard Hughes <richard@hughsie.com> - 4.8-7
+- Include the commonlib headers needed by fwupd
+
 * Mon Aug 19 2019 Miro Hrončok <mhroncok@redhat.com> - 4.8-6
 - Rebuilt for Python 3.8
 
