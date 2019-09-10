@@ -36,13 +36,11 @@ make %{?_smp_mflags} CFLAGS="%{optflags} -I../../src/commonlib/include" -C util/
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/cbfstool
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/amdfwtool
 make %{?_smp_mflags} CFLAGS="%{optflags} -I../../src/commonlib/include" -C util/intelvbttool
-# These need sys/io.h, notably missing on power64 and probably more
-%ifarch %{arm} %{ix86} x86_64
-make %{?_smp_mflags} CC="%{__cc} %{optflags}" -C util/superiotool
-make %{?_smp_mflags} CFLAGS="%{optflags} -DCMOS_HAL=1 -I." -C util/nvramtool
-%endif
+# These need sys/io.h, notably missing on power64, aarch64 and probably more
 %ifarch %{ix86} x86_64
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/ectool
+make %{?_smp_mflags} CC="%{__cc} %{optflags}" -C util/superiotool
+make %{?_smp_mflags} CFLAGS="%{optflags} -DCMOS_HAL=1 -I." -C util/nvramtool
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/inteltool
 make %{?_smp_mflags} CFLAGS="%{optflags} -I." -C util/viatool
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/intelmetool
@@ -68,12 +66,10 @@ install util/intelvbttool/intelvbttool %{buildroot}%{_bindir}
 install util/cbmem/cbmem %{buildroot}%{_bindir}
 install util/romcc/romcc %{buildroot}%{_bindir}
 install -pm644 util/romcc/romcc.1 %{buildroot}%{_mandir}/man1/
-%ifarch %{arm} %{ix86} x86_64
+%ifarch %{ix86} x86_64
 install -d %{buildroot}%{_sbindir}
 make %{?_smp_mflags} DESTDIR=%{buildroot} PREFIX=%{_prefix} -C util/superiotool install
 make %{?_smp_mflags} DESTDIR=%{buildroot} PREFIX=%{_prefix} -C util/nvramtool install
-%endif
-%ifarch %{ix86} x86_64
 make %{?_smp_mflags} PREFIX=%{buildroot}/%{_prefix} -C util/ectool install
 make %{?_smp_mflags} DESTDIR=%{buildroot} PREFIX=%{_prefix} -C util/inteltool install
 install util/viatool/viatool %{buildroot}%{_bindir}
@@ -98,7 +94,7 @@ install -pm644 util/msrtool/COPYING COPYING.msrtool
 %files
 %{_bindir}/*
 %{_mandir}/man1/*
-%ifarch %{arm} %{ix86} x86_64
+%ifarch %{ix86} x86_64
 %{_mandir}/man8/*
 %{_sbindir}/*
 %endif
