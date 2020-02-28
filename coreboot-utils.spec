@@ -10,6 +10,8 @@ Source0:        https://www.coreboot.org/releases/coreboot-%{version}.tar.xz
 Source1:        https://www.coreboot.org/releases/coreboot-%{version}.tar.xz.sig
 # https://review.coreboot.org/c/coreboot/+/39162
 Patch1:		coreboot-utils-0001-msrtool-Fix-enum-type-declaration.patch
+# backported from master
+Patch2:		coreboot-utils-0002-cbfstool-Bump-C-version-to-C11.patch
 BuildRequires:  gcc
 BuildRequires:  pciutils-devel
 BuildRequires:  python3-devel
@@ -36,7 +38,7 @@ Headers used by projects using coreboot.
 %build
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/romcc romcc
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/cbmem
-make %{?_smp_mflags} CFLAGS="%{optflags} -I../../src/commonlib/include" -C util/ifdtool
+make %{?_smp_mflags} CFLAGS="%{optflags} -I../../src/commonlib/include -I../cbfstool/flashmap -include ../../src/commonlib/include/commonlib/compiler.h" -C util/ifdtool
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/cbfstool
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/amdfwtool
 make %{?_smp_mflags} CFLAGS="%{optflags} -I../../src/commonlib/include" -C util/intelvbttool
