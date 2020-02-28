@@ -1,12 +1,15 @@
 Name:           coreboot-utils
-Version:        4.10
-Release:        2%{?dist}
+Version:        4.11
+Release:        1%{?dist}
 Summary:        Various utilities from coreboot project
 
 # superiotool is GPLv2+, rest is GPLv2
 License:        GPLv2 and GPLv2+
-URL:            http://www.coreboot.org/
-Source0:        http://www.coreboot.org/releases/coreboot-%{version}.tar.xz
+URL:            https://www.coreboot.org/
+Source0:        https://www.coreboot.org/releases/coreboot-%{version}.tar.xz
+Source1:        https://www.coreboot.org/releases/coreboot-%{version}.tar.xz.sig
+# https://review.coreboot.org/c/coreboot/+/39162
+Patch1:		coreboot-utils-0001-msrtool-Fix-enum-type-declaration.patch
 BuildRequires:  gcc
 BuildRequires:  pciutils-devel
 BuildRequires:  python3-devel
@@ -28,6 +31,7 @@ Headers used by projects using coreboot.
 
 %prep
 %autosetup -p1 -n coreboot-%{version}
+
 
 %build
 make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/romcc romcc
@@ -111,6 +115,9 @@ install -pm644 util/msrtool/COPYING COPYING.msrtool
 %{_includedir}/coreboot/commonlib/*.h
 
 %changelog
+* Fri Feb 28 2020 Peter Lemenkov <lemenkov@gmail.com> - 4.11-1
+- Update to the 4.11 release
+
 * Tue Jan 28 2020 Fedora Release Engineering <releng@fedoraproject.org> - 4.10-2
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_32_Mass_Rebuild
 
