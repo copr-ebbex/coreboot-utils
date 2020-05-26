@@ -1,6 +1,6 @@
 Name:           coreboot-utils
 Version:        4.11
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Various utilities from coreboot project
 
 # superiotool is GPLv2+, rest is GPLv2
@@ -117,6 +117,9 @@ install -pm644 util/msrtool/COPYING COPYING.msrtool
 %{_includedir}/coreboot/commonlib/*.h
 
 %changelog
+* Tue May 26 2020 Miro Hrončok <mhroncok@redhat.com> - 4.11-2
+- Rebuilt for Python 3.9
+
 * Fri Feb 28 2020 Peter Lemenkov <lemenkov@gmail.com> - 4.11-1
 - Update to the 4.11 release
 
