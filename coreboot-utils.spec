@@ -1,23 +1,30 @@
 Name:           coreboot-utils
-Version:        4.11
-Release:        4%{?dist}
+Version:        26.09
+Release:        1%{?dist}
 Summary:        Various utilities from coreboot project
 
-# superiotool is GPLv2+, rest is GPLv2
-License:        GPLv2 and GPLv2+
+# SPDX of the tools actually shipped, from their in-tree SPDX headers (checked
+# with licensecheck): most are GPL-2.0-only or -or-later; cbfstool and the
+# commonlib/vboot headers add BSD-3-Clause and BSD-2-Clause plus one
+# LGPL-2.1-or-later file; me_cleaner is GPL-3.0-or-later.
+License:        GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause
 URL:            https://www.coreboot.org/
 Source0:        https://www.coreboot.org/releases/coreboot-%{version}.tar.xz
 Source1:        https://www.coreboot.org/releases/coreboot-%{version}.tar.xz.sig
-# https://review.coreboot.org/c/coreboot/+/39162
-Patch1:		coreboot-utils-0001-msrtool-Fix-enum-type-declaration.patch
-# backported from master
-Patch2:		coreboot-utils-0002-cbfstool-Bump-C-version-to-C11.patch
+# coreboot release signing key, Martin Roth <martin@coreboot.org>
+# fpr 574C E6F6 855C FDEB 7D36  8E9D 1979 6C2B 3E4F 7DF7
+Source2:        coreboot-release-key.gpg
+
 BuildRequires:  gcc
+BuildRequires:  make
 BuildRequires:  pciutils-devel
-BuildRequires:  python3-devel
-BuildRequires:  python3-setuptools
-Provides:       superiotool = %{version}-%{release}
-Obsoletes:      superiotool <= 0
+BuildRequires:  zlib-devel
+BuildRequires:  openssl-devel
+# to verify the upstream release signature in %%prep
+BuildRequires:  gnupg2
+
+# me_cleaner is a Python script
+Requires:       python3
 
 %description
 coreboot is a Free Software project aimed at replacing the proprietary BIOS
@@ -32,91 +39,109 @@ Requires: %{name}%{?_isa} = %{version}-%{release}
 Headers used by projects using coreboot.
 
 %prep
+%{gpgverify} --keyring='%{SOURCE2}' --signature='%{SOURCE1}' --data='%{SOURCE0}'
 %autosetup -p1 -n coreboot-%{version}
 
 
 %build
-make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/romcc romcc
-make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/cbmem
-make %{?_smp_mflags} CFLAGS="%{optflags} -I../../src/commonlib/include -I../cbfstool/flashmap -include ../../src/commonlib/include/commonlib/compiler.h" -C util/ifdtool
-make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/cbfstool
-make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/amdfwtool
-make %{?_smp_mflags} CFLAGS="%{optflags} -I../../src/commonlib/include" -C util/intelvbttool
-# These need sys/io.h, notably missing on power64, aarch64 and probably more
-%ifarch %{ix86} x86_64
-make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/ectool
-make %{?_smp_mflags} CC="%{__cc} %{optflags}" -C util/superiotool
-make %{?_smp_mflags} CFLAGS="%{optflags} -DCMOS_HAL=1 -I." -C util/nvramtool
-make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/inteltool
-make %{?_smp_mflags} CFLAGS="%{optflags} -I." -C util/viatool
-make %{?_smp_mflags} CFLAGS="%{optflags}" -C util/intelmetool
-(cd util/msrtool && %configure && make %{?_smp_mflags})
-(cd util/me_cleaner && %py3_build)
-%endif
+%set_build_flags
+%make_build -C util/cbmem CFLAGS="%{optflags}"
+%make_build -C util/ifdtool CFLAGS="%{optflags}"
+# cbfstool builds a bundled vboot host lib via a sub-make that does
+# "unset CFLAGS" and relies on its own CFLAGS, which add -D_GNU_SOURCE. A
+# command-line CFLAGS override would propagate and clobber those, dropping
+# -D_GNU_SOURCE and breaking cgpt's use of O_LARGEFILE. So pass the build
+# flags through the environment, set above, not as a make override.
+%make_build -C util/cbfstool
+# amdfwtool compiles with its own AMDFWTOOLCFLAGS (ignoring CFLAGS) but links
+# with the environment's PIE-forcing LDFLAGS. Inject the build flags through
+# CC/HOSTCC, which both its compile and link rules honour, so the objects are
+# built -fPIE and match the link.
+%make_build -C util/amdfwtool CC="%{__cc} %{optflags}"
+# Each tool's Makefile builds its own CFLAGS (adding the commonlib -I include
+# paths). A command-line CFLAGS override replaces those and loses the includes,
+# and for tools that set CFLAGS with a plain "=" it is ignored entirely, leaving
+# non-PIE objects that then clash with the PIE-forcing link flags. So: for tools
+# that use "CFLAGS ?=" plus "+=" includes, take the flags from the environment
+# set above; for the rest, inject the flags through CC so every object is built
+# -fPIE without disturbing the Makefile's own includes.
+%make_build -C util/intelvbttool
+%make_build -C util/inteltool
+%make_build -C util/ectool CC="%{__cc} %{optflags}"
+%make_build -C util/superiotool CC="%{__cc} %{optflags}"
+%make_build -C util/nvramtool CC="%{__cc} %{optflags}"
+# intelmetool's commonlib include lives only in its "CFLAGS ?=" default, which
+# the exported env CFLAGS defeats, so restate it; use an absolute path (cwd is
+# the source root here) rather than a build-dir-relative one.
+%make_build -C util/intelmetool CC="%{__cc} %{optflags} -I$(pwd)/src/commonlib/bsd/include"
+(cd util/msrtool && %configure && %make_build)
 
 
 %install
-install -d %{buildroot}%{_bindir}
-install -d %{buildroot}%{_datadir}
-install -d %{buildroot}%{_mandir}/man1
-
-# header files
+# Headers consumed by downstreams such as fwupd
 install -d %{buildroot}%{_includedir}/coreboot/commonlib
-install src/commonlib/include/commonlib/*.h %{buildroot}%{_includedir}/coreboot/commonlib
+install -pm644 src/commonlib/include/commonlib/*.h %{buildroot}%{_includedir}/coreboot/commonlib
 
-# ifdtool & viatool install targets try to install a nonexistent manpage...
-install util/ifdtool/ifdtool %{buildroot}%{_bindir}
-install util/cbfstool/cbfstool %{buildroot}%{_bindir}
-install util/amdfwtool/amdfwtool %{buildroot}%{_bindir}
-install util/intelvbttool/intelvbttool %{buildroot}%{_bindir}
-install util/cbmem/cbmem %{buildroot}%{_bindir}
-install util/romcc/romcc %{buildroot}%{_bindir}
-install -pm644 util/romcc/romcc.1 %{buildroot}%{_mandir}/man1/
-%ifarch %{ix86} x86_64
-install -d %{buildroot}%{_sbindir}
-make %{?_smp_mflags} DESTDIR=%{buildroot} PREFIX=%{_prefix} -C util/superiotool install
-make %{?_smp_mflags} DESTDIR=%{buildroot} PREFIX=%{_prefix} -C util/nvramtool install
-make %{?_smp_mflags} PREFIX=%{buildroot}/%{_prefix} -C util/ectool install
-make %{?_smp_mflags} DESTDIR=%{buildroot} PREFIX=%{_prefix} -C util/inteltool install
-install util/viatool/viatool %{buildroot}%{_bindir}
-make %{?_smp_mflags} DESTDIR=%{buildroot} PREFIX=%{_prefix} -C util/intelmetool install
-make -C util/msrtool DESTDIR=%{buildroot} PREFIX=%{_prefix} install
-(cd util/me_cleaner && %py3_install)
+# Tools with an install target
+make -C util/cbfstool install DESTDIR=%{buildroot} BINDIR=%{_bindir}
+make -C util/ifdtool install DESTDIR=%{buildroot} PREFIX=%{_prefix}
+make -C util/cbmem install DESTDIR=%{buildroot} PREFIX=%{_prefix}
+make -C util/intelvbttool install DESTDIR=%{buildroot} PREFIX=%{_prefix}
+make -C util/ectool install DESTDIR=%{buildroot} PREFIX=%{_prefix}
+make -C util/superiotool install DESTDIR=%{buildroot} PREFIX=%{_prefix}
+make -C util/nvramtool install DESTDIR=%{buildroot} PREFIX=%{_prefix}
+make -C util/inteltool install DESTDIR=%{buildroot} PREFIX=%{_prefix}
+make -C util/intelmetool install DESTDIR=%{buildroot} PREFIX=%{_prefix}
+make -C util/msrtool install DESTDIR=%{buildroot} PREFIX=%{_prefix}
+
+# amdfwtool/amdfwread have no install target
+install -d %{buildroot}%{_bindir}
+install -pm755 util/amdfwtool/amdfwtool util/amdfwtool/amdfwread %{buildroot}%{_bindir}
+
+# me_cleaner is a plain Python script
+sed -e '1s|^#!.*|#!%{__python3}|' util/me_cleaner/me_cleaner.py > me_cleaner
+install -pm755 me_cleaner %{buildroot}%{_bindir}/me_cleaner
+install -d %{buildroot}%{_mandir}/man1
 install -pm644 util/me_cleaner/man/me_cleaner.1 %{buildroot}%{_mandir}/man1/
-%endif
 
+# Several tools install themselves under a literal sbin via their own install
+# targets. Fedora has merged /usr/sbin into /usr/bin, so relocate them.
+if [ -d %{buildroot}%{_prefix}/sbin ]; then
+    mv %{buildroot}%{_prefix}/sbin/* %{buildroot}%{_bindir}/
+    rmdir %{buildroot}%{_prefix}/sbin
+fi
+
+# Documentation gathered into the build root top level
 install -pm644 util/superiotool/README README.superiotool
 install -pm644 util/superiotool/COPYING COPYING.superiotool
 install -pm644 util/nvramtool/README README.nvramtool
 install -pm644 util/nvramtool/COPYING COPYING.nvramtool
 install -pm644 util/nvramtool/DISCLAIMER DISCLAIMER.nvramtool
-install -pm644 util/romcc/COPYING COPYING.romcc
-%ifarch %{ix86} x86_64
-install -pm644 util/viatool/README README.viatool
 install -pm644 util/msrtool/COPYING COPYING.msrtool
-%endif
 
 
 %files
+%license COPYING
+%license COPYING.superiotool COPYING.nvramtool COPYING.msrtool
+%doc README.superiotool
+%doc README.nvramtool DISCLAIMER.nvramtool
 %{_bindir}/*
 %{_mandir}/man1/*
-%ifarch %{ix86} x86_64
 %{_mandir}/man8/*
-%{_sbindir}/*
-%endif
-%doc README.superiotool COPYING.superiotool
-%doc README.nvramtool COPYING.nvramtool DISCLAIMER.nvramtool
-%doc COPYING.romcc
-%ifarch %{ix86} x86_64
-%doc README.viatool
-%doc COPYING.msrtool
-%{python3_sitelib}/*
-%endif
 
 %files devel
 %{_includedir}/coreboot/commonlib/*.h
 
 %changelog
+* Sat Dec 19 2026 Erik Berg <fedora@slipsprogrammor.no> - 26.09-1
+- Revive the package (retired from Fedora since F33) and update to the
+  coreboot 26.09 release
+- Drop romcc and viatool (removed upstream) and the obsolete 2020
+  msrtool/cbfstool build patches (fixed upstream)
+- Verify the upstream release signature with %%gpgverify
+- License reflects the SPDX headers of the tools actually shipped
+- Install me_cleaner as a python3 script; relocate sbin tools to bindir
+
 * Sat Aug 01 2020 Fedora Release Engineering <releng@fedoraproject.org> - 4.11-4
 - Second attempt - Rebuilt for
   https://fedoraproject.org/wiki/Fedora_33_Mass_Rebuild
